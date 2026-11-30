@@ -42,6 +42,7 @@ st.markdown(
       [data-testid="stMetric"] {{background: #f6f9f8; border: 1px solid #dfe8e6; border-radius: 12px;
                                 padding: 14px 16px;}}
       [data-testid="stMetricLabel"] p {{font-size: .85rem; color: #4f6466;}}
+      [data-testid="stMetricValue"] {{font-size: clamp(1.1rem, 2.2vw, 2.1rem);}}
       .takeaway {{background: #f4f8f7; border-left: 4px solid {STRAT_COLOR}; padding: 14px 18px;
                  border-radius: 0 10px 10px 0; margin: .4rem 0 1rem 0;}}
       .takeaway p {{margin: 0 0 .35rem 0;}}
