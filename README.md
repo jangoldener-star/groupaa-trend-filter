@@ -3,14 +3,15 @@
 **2270 Financial Modeling · Nova SBE · Moodle group AA**
 Sem Van Rijthoven (77942) · Jan Goldener (79671) · Gérard Sigg (81093) · Jonas Fischer (82716) · Madalena Marreiros dos Santos (80716) · Marta Pereira (56686)
 
-**Live app:** https://REPLACE-WITH-YOUR-APP.streamlit.app
+**Live app:** https://groupaa-trend-filter.streamlit.app
+**Source code:** https://github.com/jangoldener-star/groupaa-trend-filter
 
 Interactive version of the strategy in our prospectus and notebook (`2270_GroupAA_TrendFilter.ipynb`).
 At each month-end the strategy holds SPY for the next month if SPY's price is above its average of the last
 *n* month-end prices, and otherwise holds SHY (1–3 year U.S. Treasuries). Benchmark: SPY buy-and-hold.
 
 The user can change three assumptions and immediately sees the resulting performance measures and the comparison
-with the benchmark (cumulative performance, drawdowns, calendar-year returns):
+with the benchmark (cumulative performance, drawdowns, calendar-year returns, full table of measures, sensitivity grid):
 
 | Assumption | Range | Base case (prospectus) |
 |---|---|---|
@@ -20,6 +21,7 @@ with the benchmark (cumulative performance, drawdowns, calendar-year returns):
 
 With the base-case settings the app reproduces Table 1 of the prospectus exactly
 (CAGR 9.69% vs 11.39%, volatility 10.15% vs 14.41%, Sharpe 0.97 vs 0.82, max drawdown −24.69% vs −50.78%).
+With the T-bill option it reproduces Table 4 (Sharpe 0.80 vs 0.70, alpha 3.20%).
 
 ## Repository contents
 
@@ -29,14 +31,15 @@ With the base-case settings the app reproduces Table 1 of the prospectus exactly
 | `trend_filter.py` | Data retrieval, backtest and performance measures – identical to the notebook's functions |
 | `requirements.txt` | Python dependencies |
 | `data/yahoo_monthly_snapshot.csv` | Fallback copy of the same Yahoo monthly data (SPY, SHY, ^IRX, Jul 2002 – Oct 2026), used only if the Yahoo API cannot be reached from the server. The app states which source it used. |
+| `.streamlit/config.toml` | Colour theme of the app |
 
 ## Run locally
 
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/REPLACE-USER/REPLACE-REPO.git
-cd REPLACE-REPO
+git clone https://github.com/jangoldener-star/groupaa-trend-filter.git
+cd groupaa-trend-filter
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -54,6 +57,6 @@ The app opens at http://localhost:8501. No API key is needed; internet access is
 
 ## AI use
 
-The app was built with AI coding assistance (Claude by Anthropic; REPLACE if other tools were used). The group reviewed the code, checked that the base case reproduces the notebook and prospectus figures, and tested every control.
+The app was built with AI coding assistance: OpenAI Codex for the first version and Claude (Anthropic) for the current version (structure, charts, layout). The group reviewed the code, checked that the base case and the T-bill option reproduce the notebook and prospectus figures, and tested every control.
 
 Historical results are not a forecast and not investment advice.
