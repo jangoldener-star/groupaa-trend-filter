@@ -292,7 +292,7 @@ with tab_perf:
             y=alt.Y("Return:Q", axis=alt.Axis(format="%"), title=None),
             color=alt.Color(
                 "Portfolio:N", scale=alt.Scale(domain=["Trend filter", "SPY"], range=[TEAL, GOLD]),
-                legend=alt.Legend(orient="top-left", title=None),
+                legend=alt.Legend(orient="top", title=None),
             ),
             tooltip=["Year:N", "Portfolio:N", alt.Tooltip("Return:Q", format=".1%")],
         )
