@@ -1,37 +1,38 @@
-# 2270 Financial Modeling — Trend Filter project
+# 10-Month Trend Filter (2270 Financial Modeling, NOVA SBE)
 
-This folder is the shareable project repository for the group assignment. It contains the prospectus PDF, Jupyter notebook, Streamlit app, source modules, and the requested `trend_filter.py` command-line runner.
+Interactive app and source code for our group assignment in 2270 Financial Modeling.
 
-## Run the backtest
+- **Live app:** https://groupaa-trend-filter.streamlit.app
+- **Repository:** https://github.com/jangoldener-star/groupaa-trend-filter
 
-From this folder, install the packages and run the live-data version:
+## Strategy
+
+At each month-end, the portfolio holds 100% SPY for the next month if SPY's close is above its trailing 10-month simple moving average; otherwise it holds 100% SHY. The signal is lagged one month, so no return uses a same-month signal. Benchmark: SPY buy-and-hold. Base case: 10-month lookback, 5 bps per dollar traded, 0% risk-free rate. Sample: May 2003 to October 2026 (282 monthly returns).
+
+In the app, the user can change the lookback (6 to 12 months) and the trading cost (0 to 20 bps) and see the resulting performance, drawdowns and comparison with SPY.
+
+## Files
+
+- `app/streamlit_app.py`: Streamlit app
+- `src/financial_modeling/`: data retrieval, signal, portfolio and metric code (the same code the notebook uses)
+- `trend_filter.py`: command-line version of the backtest
+- `requirements.txt`: dependencies
+
+## Run locally
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-python trend_filter.py
+streamlit run app/streamlit_app.py
 ```
 
-The default run requests monthly SPY and SHY prices from Yahoo Finance. To run without a live request, use the dated snapshot included for local troubleshooting:
+Command-line backtest: `python trend_filter.py` (see `python trend_filter.py --help`).
 
-```bash
-python trend_filter.py --source snapshot
-```
+## Data
 
-Both commands write monthly results to `output/trend_filter_monthly_results.csv`. Useful options include `--start`, `--end`, `--lookback`, `--cost-bps`, and `--output`; see `python trend_filter.py --help`.
+Monthly SPY and SHY prices are retrieved at runtime from Yahoo Finance's public chart endpoint (raw close for the signal, adjusted close for total returns). No data files are stored in this repository. The endpoint is unofficial and may change or throttle.
 
-## Open the other deliverables
+## AI use
 
-- Prospectus: `deliverables/2270_Trend_Filter_Prospectus.pdf`
-- Notebook: `notebooks/2270_group_assignment.ipynb` (also opens in Google Colab)
-- Interactive app: `app/streamlit_app.py`; launch with `streamlit run app/streamlit_app.py`
-- Strategy and review notes: `docs/`
+OpenAI Codex and Anthropic Claude were used for strategy drafting, code, the app and review. The group checked the calculations and is responsible for the work.
 
-The notebook and Streamlit app retrieve current data at runtime. The included CSV is a dated troubleshooting snapshot, not a substitute for the assignment's API-based data workflow and not a file to upload as a separate Moodle submission.
-
-## Assignment status
-
-This is an AI-generated working draft. The group needs to review the analysis, make and document its own decisions, enter the Moodle group name and member names, and complete any required AI-use disclosure. The optional app bonus still requires a public GitHub repository and a deployed Streamlit URL; the draft does not claim that deployment is complete.
-
-The data module uses Yahoo Finance's public chart endpoint, which is unofficial and may throttle or change. Review provider terms and suitability before public deployment. Historical backtest results are not forecasts or investment advice.
+Historical backtest results are not forecasts or investment advice.
