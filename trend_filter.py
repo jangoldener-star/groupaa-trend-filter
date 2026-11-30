@@ -98,17 +98,18 @@ def load_prices():
         return raw_close, adjusted_close, tbill_yield, "Snapshot of the same Yahoo data (live API unavailable)"
 
 
-def trend_filter_backtest(raw, adjusted, growth, defensive, lookback, cost_bps, benchmark=BENCHMARK):
+def trend_filter_backtest(raw, adjusted, growth, defensive, lookback, cost_bps):
     # Monthly trend filter: signal at month-end t sets the holding for month t+1.
     moving_average = raw[growth].rolling(window=lookback, min_periods=lookback).mean()
     above_average = (raw[growth] > moving_average) & moving_average.notna()
     first_signal = moving_average.first_valid_index()
 
+    # Weight held during month t = decision taken at the end of month t-1.
     growth_weight_all = above_average.shift(1, fill_value=False).astype(float)
     previous_weight_all = growth_weight_all.shift(1, fill_value=0.0)
 
     returns = adjusted[[growth, defensive]].pct_change(fill_method=None)
-    dates = returns.index[returns.index > first_signal]
+    dates = returns.index[returns.index > first_signal]          # first month after the first full signal
     w = growth_weight_all.loc[dates]
     turnover = 2.0 * (w - previous_weight_all.loc[dates]).abs()  # 200% of NAV per switch
     gross = w * returns.loc[dates, growth] + (1.0 - w) * returns.loc[dates, defensive]
@@ -124,7 +125,7 @@ def trend_filter_backtest(raw, adjusted, growth, defensive, lookback, cost_bps, 
         "turnover": turnover,
         "cost": cost,
         "portfolio_return": net,
-        "benchmark_return": adjusted[benchmark].pct_change(fill_method=None).loc[dates],
+        "benchmark_return": adjusted[BENCHMARK].pct_change(fill_method=None).loc[dates],
     })
 
 
