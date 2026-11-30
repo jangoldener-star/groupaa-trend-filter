@@ -203,7 +203,7 @@ st.write("")
 # --------------------------------------------------------------------------- headline metrics
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric(
-    "CAGR", pct(m_s["cagr"]), f"{pp(m_s['cagr'] - m_b['cagr'])} vs SPY", border=False
+    "CAGR", pct(m_s["cagr"]), f"{pp(m_s['cagr'] - m_b['cagr'])} vs SPY"
 )
 c2.metric(
     "Volatility (ann.)",
@@ -213,7 +213,7 @@ c2.metric(
 )
 c3.metric("Sharpe ratio", f"{m_s['sharpe_ratio']:.2f}", f"{m_s['sharpe_ratio'] - m_b['sharpe_ratio']:+.2f} vs SPY")
 c4.metric("Max drawdown", pct(sc["mdd_s"]), f"{pp(sc['mdd_s'] - sc['mdd_b'])} vs SPY")
-c5.metric("Beta to SPY", f"{m_s['beta_unannualized']:.2f}", "SPY = 1.00", delta_color="off")
+c5.metric("Beta to SPY (SPY = 1)", f"{m_s['beta_unannualized']:.2f}", "not annualized", delta_color="off", delta_arrow="off")
 
 # --------------------------------------------------------------------------- takeaway
 end_s, end_b = float(sc["w_s"].iloc[-1]), float(sc["w_b"].iloc[-1])
