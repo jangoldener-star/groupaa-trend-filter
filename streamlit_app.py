@@ -184,7 +184,7 @@ c[2].metric("Maximum drawdown", pct(m_s["max_drawdown"]),
             f"{pp(m_s['max_drawdown'] - m_b['max_drawdown'])} vs SPY")
 c[3].metric(f"Sharpe ratio (rf = {'0%' if rf_choice == RF_ZERO else 'T-bill'})", num(m_s["sharpe"]),
             f"{m_s['sharpe'] - m_b['sharpe']:+.2f} vs SPY")
-c[4].metric("Beta to SPY (not annualized)", num(m_s["beta"]),
+c[4].metric("Beta (not annualized)", num(m_s["beta"]),
             help="Sensitivity to SPY's monthly returns; SPY itself has a beta of 1.00.")
 
 # ---------------- What the scenario means ----------------
