@@ -84,10 +84,13 @@ st.markdown(
       .legend {{display: flex; flex-wrap: wrap; gap: 16px; font-size: .82rem; color: {TEXT}; margin: -4px 0 6px;}}
       .legend span {{display: inline-flex; align-items: center; gap: 6px;}}
       .sw {{width: 14px; height: 10px; border-radius: 2px; display: inline-block;}}
-      .side-h {{font-size: 1.05rem; font-weight: 700; color: {INK}; margin: 0;}}
-      .side-sub {{font-size: .82rem; color: {MUTED}; margin: 2px 0 14px; line-height: 1.45;}}
-      .small {{color: {MUTED}; font-size: .82rem; line-height: 1.55;}}
-      .small b {{color: {TEXT};}}
+      .st-key-controls {{background: {SURFACE}; margin: .35rem 0 .9rem;}}
+      .st-key-controls [data-testid="stWidgetLabel"] p {{font-weight: 600; color: {INK};}}
+      @media (min-width: 1000px) {{
+        [data-testid="stLayoutWrapper"]:has(> .st-key-controls) {{position: sticky; top: 3rem; z-index: 990;
+                                                                  background: #fff; padding-top: .6rem;}}
+        .st-key-controls {{box-shadow: 0 8px 18px -12px rgba(15, 23, 42, .35);}}
+      }}
       .foot {{color: {MUTED}; font-size: .82rem; line-height: 1.6;}}
       .foot a {{color: {STRAT_COLOR};}}
       @media (max-width: 640px) {{
@@ -175,36 +178,38 @@ def reset_base_case():
 if "lookback" not in st.session_state:
     reset_base_case()
 
-with st.sidebar:
-    st.markdown('<div class="side-h">Assumptions</div>'
-                '<div class="side-sub">Base case = prospectus Table 1: 10 months · 5 bp · rf 0%</div>',
-                unsafe_allow_html=True)
-    lookback = st.slider("Moving-average lookback (months)", 6, 12, step=1, key="lookback",
-                         help="Number of month-end prices in the average. Base case: 10 months. "
-                              "Shorter = faster but noisier signal.")
-    cost_bps = st.slider("Transaction cost (bp per dollar traded)", 0, 20, step=1, key="cost",
-                         help="A switch sells 100% and buys 100% of the portfolio, so 5 bp = 0.10% per switch. "
-                              "Base case: 5 bp.")
-    rf_choice = st.radio("Risk-free rate for Sharpe ratio and alpha", [RF_ZERO, RF_TBILL], key="rf",
-                         help="T-bill option: the ^IRX yield known at the previous month-end ÷ 12 "
-                              "(as in notebook Section 7). Only Sharpe and alpha depend on it.")
+# ---------------- Header (title follows the lookback the user has chosen) ----------------
+st.markdown('<div class="eyebrow">2270 Financial Modeling · Nova SBE · Moodle group AA</div>',
+            unsafe_allow_html=True)
+st.title(f"{st.session_state.lookback}-Month Trend Filter: SPY / SHY")
+st.markdown(
+    f'<div class="lede">At each month-end the portfolio holds <b>100% SPY</b> for the next month if SPY\'s '
+    f"price is above its average of the last <b>{st.session_state.lookback}</b> month-end prices; otherwise it "
+    f"holds <b>100% SHY</b> (1–3 year U.S. Treasuries). The decision uses only prices known at that month-end. "
+    f"Change the assumptions below and every figure, chart and table updates.</div>",
+    unsafe_allow_html=True,
+)
+
+# ---------------- Control bar: the assumptions the user can change ----------------
+with st.container(border=True, key="controls"):
+    c_lb, c_cost, c_rf, c_reset = st.columns([1.15, 1.15, 1.25, 0.85], gap="medium",
+                                             vertical_alignment="bottom")
+    lookback = c_lb.slider("Moving-average lookback (months)", 6, 12, step=1, key="lookback",
+                           help="Number of month-end prices in the average. Base case: 10 months. "
+                                "Shorter = faster but noisier signal. Other lookbacks are robustness checks, "
+                                "not an optimization; a shorter lookback starts earlier because its first full "
+                                "average exists sooner.")
+    cost_bps = c_cost.slider("Transaction cost (bp per dollar traded)", 0, 20, step=1, key="cost",
+                             help="A switch sells 100% and buys 100% of the portfolio, so 5 bp = 0.10% per switch. "
+                                  "Base case: 5 bp.")
+    rf_choice = c_rf.radio("Risk-free rate (Sharpe ratio, alpha)", [RF_ZERO, RF_TBILL], key="rf",
+                           format_func=lambda x: "0% (base case)" if x == RF_ZERO else "3-month T-bill (^IRX)",
+                           help="T-bill option: the ^IRX yield known at the previous month-end ÷ 12 "
+                                "(as in notebook Section 7). Only Sharpe and alpha depend on it.")
     is_base = lookback == BASE_LOOKBACK and cost_bps == BASE_COST and rf_choice == RF_ZERO
-    st.button("Reset to base case", on_click=reset_base_case, width="stretch",
-              type="secondary" if is_base else "primary", disabled=is_base, icon=":material/restart_alt:")
-    st.divider()
-    st.markdown(
-        """
-        <div class="small">
-        <b>Fixed in every scenario</b><br>
-        Assets: SPY (S&amp;P 500 ETF) or SHY (1–3 year U.S. Treasury ETF)<br>
-        Benchmark: SPY buy-and-hold, same months<br>
-        Prices: monthly, Jul 2002 – Oct 2026<br><br>
-        Other lookbacks are robustness checks, not an optimization. A shorter lookback starts earlier
-        because its first full average exists sooner.
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    c_reset.button("Reset", on_click=reset_base_case, width="stretch",
+                   type="secondary" if is_base else "primary", disabled=is_base, icon=":material/restart_alt:",
+                   help="Base case = prospectus Table 1: 10 months · 5 bp · rf 0%.")
 
 # ---------------- Calculation ----------------
 try:
@@ -222,18 +227,7 @@ label_b = "SPY buy-and-hold"
 live = source.startswith("Yahoo")
 rf_short = "0%" if rf_choice == RF_ZERO else "T-bill"
 
-# ---------------- Header ----------------
-st.markdown('<div class="eyebrow">2270 Financial Modeling · Nova SBE · Moodle group AA</div>',
-            unsafe_allow_html=True)
-st.title(f"{lookback}-Month Trend Filter: SPY / SHY")
-st.markdown(
-    f'<div class="lede">At each month-end the portfolio holds <b>100% SPY</b> for the next month if SPY\'s '
-    f"price is above its average of the last <b>{lookback}</b> month-end prices; otherwise it holds "
-    f"<b>100% SHY</b> (1–3 year U.S. Treasuries). The decision uses only prices known at that month-end. "
-    f"Change the assumptions in the sidebar (on a phone: the » arrow, top left) and every figure below "
-    f"updates.</div>",
-    unsafe_allow_html=True,
-)
+# ---------------- Status chips ----------------
 if is_base:
     status = ('<span class="chip chip-base"><span class="dot" style="background:#10b981"></span>'
               'Base case: all figures equal Table 1 of the prospectus</span>')
@@ -399,12 +393,12 @@ with tab_perf:
     equal = len(calendar) - ahead - behind
 
     st.write("")
-    view = st.segmented_control("Calendar-year view", ["Both returns", "Difference to SPY"],
-                                default="Both returns", key="cal_view", label_visibility="collapsed")
+    view = st.segmented_control("Calendar-year view", ["Difference to SPY", "Both returns"],
+                                default="Difference to SPY", key="cal_view", label_visibility="collapsed")
     year_axis = alt.X("Year:N", title=None,
                       axis=alt.Axis(labelAngle=0, labelExpr="\"'\" + substring(datum.label, 2, 4)"))
     cal_title = f"Calendar-year returns (first year from {res.index[0]:%B}, last year to {res.index[-1]:%B})"
-    if view == "Difference to SPY":
+    if view != "Both returns":
         diff_df = calendar["Difference"].rename_axis("Year").reset_index()
         diff_df["Year"] = diff_df["Year"].astype(str)
         diff_df["Result"] = np.select([diff_df["Difference"] > 0.0005, diff_df["Difference"] < -0.0005],
@@ -469,8 +463,8 @@ with tab_measures:
                           icon=":material/download:", width="stretch")
 
     st.markdown("#### Sensitivity grid")
-    st.caption("Notebook Section 7: lookback × trading cost. The highlighted row is the scenario selected in the "
-               "sidebar (if it is one of the nine).")
+    st.caption("Notebook Section 7: lookback × trading cost. The highlighted row is the scenario selected at the "
+               "top (if it is one of the nine).")
     grid = []
     for lb in (6, 10, 12):
         for cb in (0, 5, 20):
@@ -531,6 +525,11 @@ with tab_method:
     with left:
         st.markdown(
             f"""
+            #### Fixed in every scenario
+            Assets: SPY (S&P 500 ETF) or SHY (1–3 year U.S. Treasury ETF). Benchmark: SPY buy-and-hold over the
+            same months. Prices: monthly, Jul 2002 – Oct 2026. Other lookbacks are robustness checks, not an
+            optimization; a shorter lookback starts earlier because its first full average exists sooner.
+
             #### Who it is for
             A U.S.-based retail investor (or an adviser) with a horizon of at least ten years who wants U.S.
             equity growth but would find a loss of half the portfolio, as in 2008, very hard to sit through.
