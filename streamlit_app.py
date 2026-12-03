@@ -19,7 +19,7 @@ MEMBERS = ("Sem Van Rijthoven · Jan Goldener · Gérard Sigg · Jonas Fischer �
            "Madalena Marreiros dos Santos · Marta Pereira")
 BASE_LOOKBACK = int(tf.LOOKBACK_MONTHS)
 BASE_COST = int(tf.TRANSACTION_COST_BPS)
-RF_ZERO, RF_TBILL = "0% p.a. (base case)", "3-month T-bill yield (^IRX)"
+RF_ZERO, RF_TBILL = "0% p.a.", "3-month T-bill yield (^IRX, base case)"
 
 # Design tokens: one strong colour per portfolio, slate neutrals, white surfaces.
 INK, TEXT, MUTED, BORDER, SURFACE = "#0f172a", "#334155", "#64748b", "#e2e8f0", "#f8fafc"
@@ -168,11 +168,11 @@ def show(chart):
     st.altair_chart(styled(chart), width="stretch", theme=None)
 
 
-# ---------------- Sidebar: the assumptions the user can change ----------------
+# ---------------- Base case and reset ----------------
 def reset_base_case():
     st.session_state.lookback = BASE_LOOKBACK
     st.session_state.cost = BASE_COST
-    st.session_state.rf = RF_ZERO
+    st.session_state.rf = RF_TBILL
 
 
 if "lookback" not in st.session_state:
@@ -202,20 +202,20 @@ with st.container(border=True, key="controls"):
     cost_bps = c_cost.slider("Transaction cost (bp per dollar traded)", 0, 20, step=1, key="cost",
                              help="A switch sells 100% and buys 100% of the portfolio, so 5 bp = 0.10% per switch. "
                                   "Base case: 5 bp.")
-    rf_choice = c_rf.radio("Risk-free rate (Sharpe ratio, alpha)", [RF_ZERO, RF_TBILL], key="rf",
-                           format_func=lambda x: "0% (base case)" if x == RF_ZERO else "3-month T-bill (^IRX)",
-                           help="T-bill option: the ^IRX yield known at the previous month-end ÷ 12 "
-                                "(as in notebook Section 7). Only Sharpe and alpha depend on it.")
-    is_base = lookback == BASE_LOOKBACK and cost_bps == BASE_COST and rf_choice == RF_ZERO
+    rf_choice = c_rf.radio("Risk-free rate (Sharpe ratio, alpha)", [RF_TBILL, RF_ZERO], key="rf",
+                           format_func=lambda x: "3-month T-bill (base case)" if x == RF_TBILL else "0% (robustness check)",
+                           help="Base case: the ^IRX yield known at the previous month-end ÷ 12 (as in notebook "
+                                "Section 4). 0% = robustness check (notebook Section 7). Only Sharpe and alpha depend on it.")
+    is_base = lookback == BASE_LOOKBACK and cost_bps == BASE_COST and rf_choice == RF_TBILL
     c_reset.button("Reset", on_click=reset_base_case, width="stretch",
                    type="secondary" if is_base else "primary", disabled=is_base, icon=":material/restart_alt:",
-                   help="Base case = prospectus Table 1: 10 months · 5 bp · rf 0%.")
+                   help="Base case = prospectus Table 1: 10 months · 5 bp · rf = 3-month T-bill.")
 
 # ---------------- Calculation ----------------
 try:
     _, _, _, source = get_data()
     sc = run_scenario(lookback, cost_bps, rf_choice)
-    base = sc if is_base else run_scenario(BASE_LOOKBACK, BASE_COST, RF_ZERO)
+    base = sc if is_base else run_scenario(BASE_LOOKBACK, BASE_COST, RF_TBILL)
 except Exception as exc:  # the snapshot fallback in trend_filter.py makes this very unlikely
     st.error("The price data could not be loaded right now. Please reload the page in a minute.")
     st.caption(f"Technical detail: {type(exc).__name__}: {exc}")
@@ -234,7 +234,7 @@ if is_base:
 else:
     status = (f'<span class="chip chip-scen"><span class="dot" style="background:#f59e0b"></span>'
               f'Scenario: {lookback} months · {cost_bps} bp · rf = {rf_short} '
-              f'(base case: 10 months · 5 bp · rf = 0%)</span>')
+              f'(base case: 10 months · 5 bp · rf = T-bill)</span>')
 data_chip = (f'<span class="chip {"chip-info" if live else "chip-warn"}"><span class="dot" '
              f'style="background:{"#10b981" if live else "#f97316"}"></span>Data: {source}</span>')
 st.markdown(
@@ -259,11 +259,11 @@ def tone(diff, higher_is_better=True, tol=5e-5):
     return "good" if (diff > 0) == higher_is_better else "bad"
 
 
-# Differences of the displayed (rounded) figures, so that e.g. 9.69% vs 11.39% shows -1.70 pp.
-d_cagr = round(m_s["cagr"], 4) - round(m_b["cagr"], 4)
-d_vol = round(m_s["volatility"], 4) - round(m_b["volatility"], 4)
-d_mdd = round(m_s["max_drawdown"], 4) - round(m_b["max_drawdown"], 4)
-d_sh = round(m_s["sharpe"], 2) - round(m_b["sharpe"], 2)
+# Differences of the unrounded figures, as in the notebook and prospectus (e.g. CAGR gap 1.69 pp).
+d_cagr = m_s["cagr"] - m_b["cagr"]
+d_vol = m_s["volatility"] - m_b["volatility"]
+d_mdd = m_s["max_drawdown"] - m_b["max_drawdown"]
+d_sh = m_s["sharpe"] - m_b["sharpe"]
 cards = [
     kpi("CAGR", pct(m_s["cagr"]), pct(m_b["cagr"]), pp(d_cagr), tone(d_cagr),
         "Compounded annual growth rate, net of trading costs."),

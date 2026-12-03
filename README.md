@@ -17,11 +17,12 @@ with the benchmark (cumulative performance, drawdowns, calendar-year returns, fu
 |---|---|---|
 | Moving-average lookback | 6–12 months | 10 months |
 | Transaction cost | 0–20 bp per dollar traded | 5 bp |
-| Risk-free rate (Sharpe, alpha) | 0% or 3-month T-bill (^IRX) | 0% |
+| Risk-free rate (Sharpe, alpha) | 3-month T-bill (^IRX) or 0% | 3-month T-bill |
 
-With the base-case settings the app reproduces Table 1 of the prospectus exactly
-(CAGR 9.69% vs 11.39%, volatility 10.15% vs 14.41%, Sharpe 0.97 vs 0.82, max drawdown −24.69% vs −50.78%).
-With the T-bill option it reproduces Table 4 (Sharpe 0.80 vs 0.70, alpha 3.20%).
+With the base-case settings the app reproduces the trend-filter and SPY columns of Table 1 of the prospectus
+(CAGR 9.69% vs 11.39%, volatility 10.15% vs 14.41%, Sharpe 0.80 vs 0.70, alpha 3.20%, max drawdown −24.69% vs −50.78%).
+With the 0% option it reproduces the robustness check in prospectus Section 4 (Sharpe 0.97 vs 0.82, alpha 4.09%).
+The static 80/20 comparison portfolio is reported in the notebook and prospectus only.
 
 ## Repository contents
 
@@ -53,10 +54,10 @@ The app opens at http://localhost:8501. No API key is needed; internet access is
 * Monthly data from the Yahoo Finance chart API. Signal: raw month-end close of SPY. Returns: dividend-adjusted closes (total returns). No forward-filling.
 * The signal observed at the close of month *t* sets the holding for month *t+1* (no look-ahead). The portfolio holds SHY until the first full moving average exists.
 * A switch trades 200% of the portfolio value (sell 100%, buy 100%); costs are charged per dollar traded.
-* Annualized average return = mean monthly return × 12; volatility = st. dev. × √12; Sharpe = mean excess return / st. dev. × √12; beta = cov/var on monthly returns (not annualized); alpha = 12 × [excess return − beta × SPY excess return]; information ratio = annualized active return / tracking error.
+* Risk-free rate = 3-month T-bill yield known at the previous month-end ÷ 12. Annualized average return = mean monthly return × 12; volatility = st. dev. × √12; Sharpe = mean excess return / st. dev. × √12; beta = cov/var on monthly returns (not annualized); alpha = 12 × [excess return − beta × SPY excess return]; information ratio = annualized active return / tracking error.
 
 ## AI use
 
-The app was built with AI coding assistance: OpenAI Codex for the first version and Claude (Anthropic) for the current version (structure, charts, layout). The group reviewed the code, checked that the base case and the T-bill option reproduce the notebook and prospectus figures, and tested every control.
+The app was built with AI coding assistance: OpenAI Codex for the first version and Claude (Anthropic) for the current version (structure, charts, layout; T-bill base case in the final revision). The group reviewed the code, checked that the base case and the 0% option reproduce the notebook and prospectus figures, and tested every control.
 
 Historical results are not a forecast and not investment advice.

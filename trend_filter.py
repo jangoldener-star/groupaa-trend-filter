@@ -26,7 +26,7 @@ BENCHMARK = "SPY"
 RATE_SERIES = "^IRX"
 LOOKBACK_MONTHS = 10
 TRANSACTION_COST_BPS = 5.0
-RISK_FREE_RATE_ANNUAL = 0.0
+RISK_FREE_RATE_ANNUAL = 0.0     # 0% option (robustness check); base case = 3-month T-bill (^IRX)
 PERIODS_PER_YEAR = 12
 
 YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
